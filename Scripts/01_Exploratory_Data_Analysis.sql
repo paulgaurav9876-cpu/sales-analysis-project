@@ -1,7 +1,7 @@
 
--- Find the date of the first and last order
+-- The date of the first and last order
 -- How many years of sales are avaiable
--- Find the youngest and oldest customers
+
 
 Select
 min(order_date) AS First_Order,
@@ -10,59 +10,53 @@ timestampdiff(year, min(order_date), max(order_date)) AS Order_range_years,
 timestampdiff(month, min(order_date), max(order_date)) AS Order_range_months
 from fact_sales;
 
+-- The youngest and oldest customers
 
 select 
 timestampdiff(year, MIN(birthdate), CURDATE()) AS oldest_Customer,
 timestampdiff(year, MAX(birthdate), CURDATE()) AS Youngest_Customer
 from dim_customers;
 
-select *
-from fact_sales;
-select *
-from dim_customers;
-select *
-from dim_products;
-
--- Find the Total Sales
+-- the Total Sales
 select 
 sum(sales_amount) AS Total_Sales
 from fact_sales;
 
--- Find how many items are sold
+-- Finding how many items are sold
 
 select 
 sum(quantity) AS Total_items_sold
 from fact_sales;
 
--- Find the average selling price
+-- Finding the average selling price
 select 
 avg(price) AS Avg_Selling_Price
 from fact_sales;
 
--- Find the Total number of Orders
+-- Finding the Total number of Orders
 select 
 count(distinct order_number) AS Total_Orders
 from fact_sales;
 
--- Find the total number of products
+-- Finding the total number of products
 
 select 
 count(product_key) AS Total_products
 from dim_products;
 
--- Find the total number of customers
+-- Finding the total number of customers
 
 select 
 count(customer_key) AS Total_Customers
 from dim_customers;
 
--- Find the total number of customers that has placed an order
+-- Finding the total number of customers that has placed an order
 
 select 
 count(distinct customer_key) AS Order_Placed_Customer
 from fact_sales;
 
--- Generate a report that shows all key matrics of the business
+-- Generating a report that shows all key matrics of the business
 
 select 'Total_Sales' AS Measure_Name ,
 sum(sales_amount) AS Measure_values
@@ -93,7 +87,7 @@ count(distinct customer_key)
 from fact_sales
 ;
 
--- Find total customers by countries
+-- Finding total customers by countries
 
 select 
 country,
@@ -102,7 +96,7 @@ from dim_customers
 group by country
 order by Customers desc ;
 
--- Find total customers by gender
+-- Finding total customers by gender
 
 select 
 gender,
@@ -111,7 +105,7 @@ from dim_customers
 group by gender
 order by Customers desc;
 
--- Find total products by category
+-- Finding total products by category
 
 select 
 category,
@@ -120,7 +114,7 @@ from dim_products
 group by category
 order by Total_Products desc;
 
--- What is the average costs in each category?
+-- The average costs in each category
 
 select 
 category,
@@ -129,7 +123,7 @@ from dim_products
 group by category
 order by Avg_Cost desc;
 
--- What is the total revenue generated for each category?
+-- The total revenue generated for each category
 
 select 
 p.category,
@@ -168,24 +162,26 @@ order by Total_Sold_Items desc;
 
 select
 p.product_key,
+p.product_name,
 sum(f.sales_amount) AS Total_revenue
 from fact_sales f
 left join dim_products p
 on f.product_key = p.product_key
-group by p.product_key
+group by p.product_key, p.product_name
 order by Total_revenue desc
 LIMIT 5;
 
--- What are the 5 worst-performing products in terms of sales?
+-- The 5 worst-performing products in terms of sales
 
 select
 p.product_key,
+p.product_name,
 sum(f.sales_amount) AS Total_revenue
 from fact_sales f
 left join dim_products p
 on f.product_key = p.product_key
-group by p.product_key
-order by Total_revenue 
+group by p.product_key, p.product_name
+order by Total_revenue
 LIMIT 5;
 
 -- Year By Year sales
@@ -204,7 +200,7 @@ date_format(order_date, '%d'),
 date_format(order_date, '%W')
 order by Total_sales desc;
 
--- Calculate the total sales per month
+-- The total sales per month
 -- and the running total of sales over time
 
 select
@@ -252,7 +248,7 @@ group by cast(date_format(order_date, '%Y-01-01')AS Date)
 )t
 ;
 
--- /* Analyze the yearly performance of products by comparing their sales
+-- /* Analyzing the yearly performance of products by comparing their sales
 -- to both the average sales performance of the product and the previous year's sales */
 
 with yearly_product_sale AS (
@@ -300,7 +296,7 @@ from sales_analytics
 
 -- PART TO WHOLE
 
--- Which categories contribute the most to overall sales?
+-- The categories that contribute the most to overall sales
 
 WITH category_sales AS
 	(
@@ -320,7 +316,7 @@ concat(round(cast(total_sales AS FLOAT) / sum(total_sales) over()  * 100, 2), '%
 from category_sales
 order by Percentage_Of_Total desc;
 
--- /*Segment products into cost ranges and
+-- /*Segmenting products into cost ranges and
 -- count how many products fall into each segment*/
 
 WITH product_segment AS 
@@ -346,11 +342,11 @@ group by COST_SEGMENT
 order by Total_Products desc
 ;
 
-/*Group customers into three segments based on their spending behavior:
+/*Grouping customers into three segments based on their spending behavior:
 - VIP: Customers with at least 12 months of history and spending more than €5,000.
 - Regular: Customers with at least 12 months of history but spending €5,000 or less
 - New: Customers with a lifespan less than 12 months.
-And find the total number of customers by each group
+And finding the total number of customers by each group
 */
 
 WITH Customer_Record  AS
