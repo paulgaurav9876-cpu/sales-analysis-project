@@ -2,7 +2,8 @@
 
 ## Project Overview
 
-This project analyzes sales data to uncover business insights related to customers, products, and overall sales performance using SQL.
+This project analyzes retail sales data using MySQL to identify buisness trends, evaluate product perfomance,
+understand customer purchasing behaviour, and generate actionable buisness insights through SQL queries.
 
 ## Dataset
 
@@ -26,6 +27,18 @@ The project uses the following datasets:
 - SQL
 - Git & GitHub
 
+## Skills Demonstrated 
+
+- SQL
+- Joins
+- Agrregate Functions
+- Common Table Expressions (CTEs)
+- Window Functios
+- Case Expressions
+- Date Functions
+- Data Segmentations
+- Buisness KPI Analysis
+
 ## Project Structure
 
 sales-analysis-project
@@ -40,10 +53,17 @@ sales-analysis-project
 The project includes:
 
 - Exploratory Data Analysis (EDA)
+- Buisness KPI Analysis
 - Customer Analysis
 - Product Analysis
 - KPI Calculations
 - Revenue Analysis
+- Sales Trend Analysis
+- Running Total Analysis
+- Moving Average Analysis
+- Product Perfomance Analysis
+- Customer Segmentation
+- Part-to-Whole Analysis
 
 ## Key Insights
 
