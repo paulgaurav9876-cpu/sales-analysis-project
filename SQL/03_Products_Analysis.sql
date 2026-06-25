@@ -25,7 +25,7 @@ Highlights:
 
 WITH product_details AS
 	(
-	select
+	SELECT
     f.customer_key,
 	p.product_key,
 	p.product_name,
@@ -36,36 +36,36 @@ WITH product_details AS
 	f.order_date,
 	f.sales_amount,
 	f.quantity
-	from dim_products p
-	left join fact_sales f
-	on p.product_key = f.product_key
-	where order_date is not null
+	FROM dim_products p
+	LEFT JOIN fact_sales f
+	ON p.product_key = f.product_key
+	WHERE order_date IS NOT NULL
 	)
 ,
 product_segment AS
 	(
-	select
+	SELECT
 	product_key,
 	product_name,
 	category,
 	subcategory,
-	Max(cost) AS cost,
-	sum(sales_amount) AS total_sales,
-	sum(quantity) AS total_quantity,
-	count( distinct customer_key) AS Total_customers,
-	count(distinct order_number) AS total_orders,
-    min(order_date) AS First_Order_Date,
+	MAX(cost) AS cost,
+	SUM(sales_amount) AS total_sales,
+	SUM(quantity) AS total_quantity,
+	COUNT( DISTINCT customer_key) AS Total_customers,
+	COUNT(DISTINCT order_number) AS total_orders,
+    MIN(order_date) AS First_Order_Date,
 	MAX(order_date) AS Last_Order_Date,
-	timestampdiff(month, min(order_date), max(order_date)) AS Lifespan
-	from product_details
-	group by 
+	TIMESTAMPDIFF(month, min(order_date), max(order_date)) AS Lifespan
+	FROM product_details
+	GROUP BY  
 	product_key,
 	product_name,
 	category,
 	subcategory
 	)
     
-select
+SELECT
 product_key,
 product_name,
 category,
@@ -86,27 +86,27 @@ total_orders,
 First_Order_Date,
 Last_Order_Date,
 Lifespan,
-timestampdiff(month, Last_Order_Date, curdate()) As Recency,
+TIMESTAMPDIFF(MONTH, Last_Order_Date, CURDATE()) AS recency,
 
 -- - average order revenue (AOR)
-CASE 
-	WHEN total_orders = 0 then  0
-    ELSE round(total_sales / total_orders, 0)
-END AS  Avg_order_revenue,
+
+ ROUND(total_sales / NULLIF(total_orders, 0), 2) AS average_order_revenue ,
 
 -- - average monthly revenue
 
 CASE
 	WHEN lifespan = 0 then total_sales
-    ELSE round(total_sales / lifespan, 0)
+    ELSE ROUND(total_sales / lifespan, 2)
 END AS Avg_monthly_revenue,
+
+-- Average Selling Price
+
+ROUND(total_sales / NULLIF(total_quantity, 0), 2) AS average_selling_price,
 
 -- Average quantity per order
 
-CASE
-	WHEN total_quantity = 0 then 0
-	ELSE round(total_quantity / total_orders, 0)
-END AS Avg_quantity_per_order
+ ROUND(total_quantity /NULLIF(total_orders, 0), 2) AS average_quantity_per_order
 
-from product_segment
+
+FROM product_segment
 ;
